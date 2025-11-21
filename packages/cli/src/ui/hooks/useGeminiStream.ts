@@ -66,6 +66,7 @@ import {
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { useSessionStats } from '../contexts/SessionContext.js';
+import { useVimMode } from '../contexts/VimModeContext.js';
 import { useKeypress } from './useKeypress.js';
 import type { LoadedSettings } from '../../config/settings.js';
 
@@ -123,6 +124,7 @@ export const useGeminiStream = (
   const { startNewPrompt, getPromptCount } = useSessionStats();
   const storage = config.storage;
   const logger = useLogger(storage);
+  const { vimEnabled, vimMode } = useVimMode();
   const gitService = useMemo(() => {
     if (!config.getProjectRoot()) {
       return;
@@ -385,6 +387,10 @@ export const useGeminiStream = (
 
   useKeypress(
     (key) => {
+      // Do not cancel if in Vim insert mode.
+      if (vimEnabled && vimMode === 'INSERT') {
+        return;
+      }
       if (key.name === 'escape' && !isShellFocused) {
         cancelOngoingRequest();
       }
